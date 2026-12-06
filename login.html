@@ -1,158 +1,170 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0b1f3a">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>Login | FireSafe Track</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 *{box-sizing:border-box}
-body{
-    margin:0;min-height:100vh;display:flex;align-items:center;
-    justify-content:center;padding:20px;
-    font-family:Arial,sans-serif;color:#fff;
-    background:linear-gradient(135deg,#0b1f3a,#142d4c)
-}
-.login-card{
-    width:100%;max-width:420px;padding:32px;
-    background:#ffffff0d;border:1px solid #ffffff20;
-    border-radius:14px;box-shadow:0 15px 40px #0003
-}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;font-family:Arial,sans-serif;color:#fff;background:linear-gradient(135deg,#0b1f3a,#142d4c)}
+.login-card{width:100%;max-width:420px;padding:32px;background:#ffffff0d;border:1px solid #ffffff20;border-radius:14px;box-shadow:0 15px 40px #0003}
 .logo{text-align:center;font-size:23px;font-weight:bold;margin-bottom:8px}
 .logo span{color:#ff3b30}
+h1{text-align:center;font-size:24px;margin:12px 0}
 .subtitle{text-align:center;color:#cfd8dc;margin:0 0 28px}
 label{display:block;margin:16px 0 7px;font-size:14px}
-input{
-    width:100%;padding:13px;border:1px solid #ffffff35;
-    border-radius:6px;background:#07172a;color:white;font-size:16px
-}
+input{width:100%;padding:13px;border:1px solid #ffffff35;border-radius:6px;background:#07172a;color:white;font-size:16px}
 input:focus{outline:2px solid #ff3b30;outline-offset:1px}
-button{
-    width:100%;margin-top:22px;padding:14px;border:0;border-radius:6px;
-    background:#ff3b30;color:white;font-weight:bold;font-size:16px;
-    cursor:pointer
-}
+button{width:100%;margin-top:22px;padding:14px;border:0;border-radius:6px;background:#ff3b30;color:white;font-weight:bold;font-size:16px;cursor:pointer}
 button:disabled{opacity:.65;cursor:wait}
-#message{margin-top:16px;font-size:14px;line-height:1.5}
+.text-link{display:block;text-align:right;margin-top:11px;font-size:13px}
+a{color:#ffcc00}
+#message{margin-top:16px;font-size:14px;line-height:1.5;min-height:20px}
 .error{color:#ffaaa5}
 .success{color:#b8f5cb}
 .back{text-align:center;margin-top:22px;font-size:14px}
-a{color:#ffcc00}
+.security-note{margin-top:18px;color:#aebdca;font-size:11px;line-height:1.5;text-align:center}
 </style>
 </head>
-
 <body>
 <main class="login-card">
-    <div class="logo">A-eye <span>Group</span></div>
-    <h1 style="text-align:center;font-size:24px">FireSafe Track</h1>
-    <p class="subtitle">Sign in to your safety management system</p>
-
-    <form id="loginForm">
-        <label for="email">Email address</label>
-        <input id="email" type="email" autocomplete="username"
-               required placeholder="Enter your registered email">
-
-        <label for="password">Password</label>
-        <input id="password" type="password"
-               autocomplete="current-password" required
-               placeholder="Enter your password">
-
-        <button id="loginButton" type="submit">Sign In</button>
-        <div id="message" role="status" aria-live="polite"></div>
-    </form>
-
-    <div class="back">
-        <a href="index.html">Back to home</a>
-    </div>
+  <div class="logo">A-eye <span>Group</span></div>
+  <h1>FireSafe Track</h1>
+  <p class="subtitle">Sign in to your safety management system</p>
+  <form id="loginForm" autocomplete="off">
+    <label for="email">Email address</label>
+    <input id="email" name="firesafe_login_email" type="email" autocomplete="off"
+      autocapitalize="none" spellcheck="false" required placeholder="Enter your registered email">
+    <label for="password">Password</label>
+    <input id="password" name="firesafe_login_password" type="password" autocomplete="new-password"
+      required placeholder="Enter your password">
+    <a class="text-link" href="#" id="forgotPassword">Forgot Password?</a>
+    <button id="loginButton" type="submit">Sign In</button>
+    <div id="message" role="status" aria-live="polite"></div>
+  </form>
+  <div class="back"><a href="index.html">Back to home</a></div>
+  <p class="security-note">For shared devices, always sign out when you finish. Do not save your password in the browser.</p>
 </main>
-
 <script>
 (() => {
-    const SUPABASE_URL =
-        "https://syiemjazbawflavxibzv.supabase.co";
+  const SUPABASE_URL = "https://syiemjazbawflavxibzv.supabase.co";
+  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN5aWVtamF6YmF3ZmxhdnhpYnp2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5Njg5MzEsImV4cCI6MjEwNDU0NDkzMX0.RJ6siFDLg3LAsP2ZPDgdFVGAFasg05hK4GikdIO68PM";
+  const AUTH_TAB_KEY = "firesafe_auth_tab";
+  const PROFILE_KEY = "firesafe_profile";
+  const SUPABASE_STORAGE_KEY = "sb-syiemjazbawflavxibzv-auth-token";
 
-    const SUPABASE_ANON_KEY =
-        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN5aWVtamF6YmF3ZmxhdnhpYnp2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5Njg5MzEsImV4cCI6MjEwNDU0NDkzMX0.RJ6siFDLg3LAsP2ZPDgdFVGAFasg05hK4GikdIO68PM";
+  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const form = document.getElementById("loginForm");
+  const emailInput = document.getElementById("email");
+  const passwordInput = document.getElementById("password");
+  const button = document.getElementById("loginButton");
+  const message = document.getElementById("message");
+  const forgotLink = document.getElementById("forgotPassword");
 
-    // Replace the placeholder key above with your existing
-    // SUPABASE_ANON_KEY value from dashboard.html.
-    const client = window.supabase.createClient(
-        SUPABASE_URL,
-        SUPABASE_ANON_KEY
-    );
+  function showMessage(text, type = "") {
+    message.textContent = text;
+    message.className = type;
+  }
 
-    const form = document.getElementById("loginForm");
-    const button = document.getElementById("loginButton");
-    const message = document.getElementById("message");
+  function clearLocalUserData() {
+    sessionStorage.removeItem(AUTH_TAB_KEY);
+    sessionStorage.removeItem(PROFILE_KEY);
+    // Do not clear all site storage: FireSafe Track may use it for other app data.
+    localStorage.removeItem(PROFILE_KEY);
+  }
 
-    function showMessage(text, type) {
-        message.textContent = text;
-        message.className = type || "";
+  async function prepareCleanLogin() {
+    clearLocalUserData();
+    try {
+      // Local sign-out clears this browser's current Supabase session without
+      // signing the account out on the user's other devices.
+      const { error } = await client.auth.signOut({ scope: "local" });
+      if (error) console.warn("Previous local session cleanup:", error.message);
+    } catch (err) {
+      console.warn("Session cleanup could not be confirmed:", err);
+    }
+    // Remove only this project's Supabase auth token, never the entire storage.
+    localStorage.removeItem(SUPABASE_STORAGE_KEY);
+    emailInput.value = "";
+    passwordInput.value = "";
+  }
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
+    if (!email || !password) return;
+
+    button.disabled = true;
+    button.textContent = "Signing in...";
+    showMessage("");
+
+    try {
+      const { data, error } = await client.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+
+      const { data: profile, error: profileError } = await client
+        .from("profiles")
+        .select("id, full_name, role, department_id, active")
+        .eq("id", data.user.id)
+        .maybeSingle();
+
+      if (profileError) {
+        await client.auth.signOut({ scope: "local" });
+        throw new Error("Your profile could not be verified. Please contact your administrator.");
+      }
+      if (!profile || profile.active !== true) {
+        await client.auth.signOut({ scope: "local" });
+        throw new Error("Your account has no active FireSafe Track profile. Contact your administrator.");
+      }
+
+      // This tab-only marker prevents a new tab from reusing a token left in
+      // browser storage to open a protected dashboard directly.
+      sessionStorage.setItem(AUTH_TAB_KEY, "1");
+      sessionStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+      showMessage("Login successful. Opening FireSafe Track...", "success");
+      passwordInput.value = "";
+      window.location.replace("dashboard.html");
+    } catch (error) {
+      passwordInput.value = "";
+      showMessage(error.message || "Sign-in failed. Check your details and try again.", "error");
+    } finally {
+      button.disabled = false;
+      button.textContent = "Sign In";
+    }
+  });
+
+  forgotLink.addEventListener("click", async (event) => {
+    event.preventDefault();
+    const email = emailInput.value.trim();
+    if (!email) {
+      showMessage("Enter your registered email address first, then select Forgot Password.", "error");
+      emailInput.focus();
+      return;
     }
 
-    form.addEventListener("submit", async (event) => {
-        event.preventDefault();
+    forgotLink.style.pointerEvents = "none";
+    showMessage("Sending password recovery instructions...");
+    try {
+      const redirectTo = new URL("reset-password.html", window.location.href).href;
+      const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo });
+      if (error) throw error;
+      showMessage("If this email is registered, password recovery instructions will be sent. Check your inbox and spam folder.", "success");
+    } catch (error) {
+      showMessage("We could not start password recovery. Please try again or contact your administrator.", "error");
+    } finally {
+      forgotLink.style.pointerEvents = "";
+    }
+  });
 
-        button.disabled = true;
-        button.textContent = "Signing in...";
-        showMessage("", "");
-
-        try {
-            const email = document.getElementById("email").value.trim();
-            const password = document.getElementById("password").value;
-
-            const { data, error } = await client.auth.signInWithPassword({
-                email,
-                password
-            });
-
-            if (error) throw error;
-
-            const { data: profile, error: profileError } = await client
-                .from("profiles")
-                .select("id, full_name, role, department_id, active")
-                .eq("id", data.user.id)
-                .maybeSingle();
-
-            if (profileError) {
-                await client.auth.signOut();
-                throw new Error(
-                    "Your profile could not be verified. Please contact your administrator."
-                );
-            }
-
-            if (!profile || !profile.active) {
-                await client.auth.signOut();
-                throw new Error(
-                    "Your account has no active FireSafe Track profile. Contact your administrator."
-                );
-            }
-
-            showMessage("Login successful. Opening FireSafe Track...", "success");
-
-            // Save profile for page display only.
-            // Database permissions must still enforce security.
-            sessionStorage.setItem(
-                "firesafe_profile",
-                JSON.stringify(profile)
-            );
-
-            window.location.replace("dashboard.html");
-
-        } catch (error) {
-            showMessage(
-                error.message || "Sign-in failed. Check your details and try again.",
-                "error"
-            );
-        } finally {
-            button.disabled = false;
-            button.textContent = "Sign In";
-        }
-    });
+  // Run before accepting credentials so the next device user does not inherit
+  // the previous user's FireSafe Track session.
+  prepareCleanLogin();
 })();
 </script>
 <script src="./pwa-register.js"></script>
